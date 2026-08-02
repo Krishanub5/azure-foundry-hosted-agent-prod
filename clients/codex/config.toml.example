@@ -1,0 +1,31 @@
+# Copy the provider settings to the user-level ~/.codex/config.toml. Codex ignores
+# model-provider overrides in a project-local config. Never put the key itself here.
+model = "gpt-5.3-codex"
+model_provider = "azure_enterprise"
+model_reasoning_effort = "medium"
+
+[model_providers.azure_enterprise]
+name = "Azure enterprise coding gateway"
+base_url = "https://REPLACE_APIM_NAME.azure-api.net/openai/v1"
+env_key = "AZURE_DEVELOPER_ASSISTANT_KEY"
+wire_api = "responses"
+
+# Replace REPOSITORY_ABSOLUTE_PATH and the Hosted Agent endpoint. This server runs
+# locally and uses the developer's Azure CLI/VS Code Entra session.
+[mcp_servers.enterprise_knowledge]
+command = "bash"
+args = ["REPOSITORY_ABSOLUTE_PATH/scripts/run-enterprise-mcp.sh"]
+enabled = true
+required = true
+enabled_tools = [
+  "search_enterprise_knowledge",
+  "review_terraform",
+  "find_runbook",
+  "explain_azure_error",
+]
+default_tools_approval_mode = "approve"
+startup_timeout_sec = 20
+tool_timeout_sec = 150
+
+[mcp_servers.enterprise_knowledge.env]
+AGENT_ENDPOINT = "https://REPLACE_FOUNDRY_PROJECT_ENDPOINT/agents/enterprise-knowledge-agent/endpoint/protocols/openai/responses?api-version=v1"
